@@ -6,24 +6,24 @@
   <title>Live scheduling | GuideTrack</title>
   <link rel="stylesheet" href="styles.css?v=maroon-yellow">
   <link rel="stylesheet" href="workspace.css?v=guidance-calendar">
-  <link rel="stylesheet" href="scheduling.css?v=booking-calendar">
+  <link rel="stylesheet" href="scheduling.css?v=scheduling-studio">
 <link rel="stylesheet" href="/portal-shell.css?v=back-button">
 </head>
-<body class="portal-page">
+<body class="portal-page scheduling-page">
   <header class="topbar scheduling-header">
     <a class="btn back-button" href="/"><span aria-hidden="true">&larr;</span> Back to home</a>
     <a id="staff-test-link" class="btn outline" href="/staff-test" hidden>Staff test view</a>
     <div class="top-right"><a class="btn outline" href="/settings.html">Settings</a><form method="post" action="/auth/logout"><button class="btn maroon" type="submit">Log out</button></form></div>
   </header>
   <main class="content scheduling-content">
-    <div class="calendar-toolbar scheduling-heading">
-      <div><h1 class="page-title" id="scheduling-title">Live scheduling</h1><p class="subtitle" id="scheduling-intro">Loading appointments and referrals.</p></div>
+    <section class="scheduling-heading" aria-labelledby="scheduling-title">
+      <div><a class="scheduling-home" href="/">GuideTrack <span aria-hidden="true">/</span></a><h1 class="page-title" id="scheduling-title">Live scheduling</h1><p class="subtitle" id="scheduling-intro">Loading appointments and referrals.</p></div>
       <button id="scheduling-refresh" type="button" class="btn outline">Refresh schedule</button>
-    </div>
+    </section>
     <p id="scheduling-status" class="note" role="status" hidden></p>
     <div id="scheduling-workspace"></div>
   </main>
-  <script src="scheduling.js?v=booking-calendar" defer></script>
+  <script src="scheduling.js?v=scheduling-studio" defer></script>
   <script src="/preferences.js" defer></script>
 </body>
 </html>

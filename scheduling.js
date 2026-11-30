@@ -132,16 +132,16 @@ function staffTools() {
 }
 
 function studentTools() {
-  return `<section class="panel booking-panel"><h2 class="section-title">New guidance request</h2>
-    <p class="booking-intro">You can track your request here after sending it.</p>
+  return `<section class="panel booking-panel"><header class="booking-panel-header"><h2 class="section-title">New guidance request</h2>
+    <p class="booking-intro">You can track your request here after sending it.</p></header>
     <form id="request-form" class="workflow-form booking-form">
-      <fieldset class="booking-step"><legend>Visit details</legend>
+      <fieldset class="booking-step"><legend><span class="booking-step-number" aria-hidden="true">1</span> Visit details</legend>
       <div class="field"><label for="request-kind">Request type</label><select name="kind" id="request-kind"><option value="appointment">Appointment</option><option value="referral">Self-referral</option></select></div>
       <div class="field"><label for="request-staff">Guidance personnel</label><select name="staff" id="request-staff" required><option value="">Select personnel</option>${people()}</select></div>
       <div class="field"><label for="request-service">Service</label><select name="service" id="request-service" required><option value="">Select a service</option>${services.map(service => `<option>${service}</option>`).join('')}</select></div>
       </fieldset>
-      <fieldset class="booking-step" id="booking-time-step"><legend>Choose a time</legend>
-      <p id="booking-availability" class="booking-hint" role="status">Choose guidance personnel to see published times.</p>
+      <fieldset class="booking-step" id="booking-time-step"><legend><span class="booking-step-number" aria-hidden="true">2</span> Choose a time</legend>
+      <div class="booking-availability-card"><p id="booking-availability" class="booking-hint" role="status">Choose guidance personnel to see published times.</p><button class="btn outline" id="booking-referral-option" type="button" hidden>Switch to self-referral</button></div>
       <div id="booking-picker" class="booking-picker" hidden>
         <div class="booking-month">
           <div class="booking-month-header">
@@ -226,8 +226,8 @@ function draw() {
   }
   document.querySelector('#scheduling-title').textContent = testing ? 'Guidance Personnel test view' : schedule.staffMode ? 'Guidance Personnel workspace' : 'Live scheduling';
   document.querySelector('#scheduling-intro').textContent = testing ? 'Practice with sample requests and availability. Changes reset when you reload and never reach the live schedule.' : schedule.staffMode ? 'Manage your availability and assigned appointments and referrals.' : 'Request a time or send a self-referral, then check its status here.';
-  workspace.innerHTML = `${scheduleHighlights()}<div class="two-col">${schedule.staffMode ? staffTools() : studentTools()}
-    <section class="panel" id="my-requests"><h2 class="section-title">${schedule.staffMode ? 'Assigned requests' : 'My requests'}</h2>
+  workspace.innerHTML = `${scheduleHighlights()}<div class="two-col scheduling-columns">${schedule.staffMode ? staffTools() : studentTools()}
+    <section class="panel request-history" id="my-requests"><h2 class="section-title">${schedule.staffMode ? 'Assigned requests' : 'My requests'}</h2>
     ${requestControls()}</section></div>`;
   drawRequests();
   if (!schedule.staffMode) {
@@ -267,6 +267,7 @@ function drawBookingPicker() {
   const picker = document.querySelector('#booking-picker');
   picker.hidden = !slots.length;
   document.querySelector('#request-form button[type=submit]').disabled = !referral;
+  document.querySelector('#booking-referral-option').hidden = referral || !staff || Boolean(slots.length);
   document.querySelector('#booking-availability').textContent = slots.length
     ? 'Select a highlighted date, then choose a time. All times are Philippine time.'
     : staff ? 'No published times yet. Try another team member or check again later.'
@@ -348,6 +349,13 @@ workspace.addEventListener('submit', event => {
 workspace.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.id === 'booking-referral-option') {
+    const kind = document.querySelector('#request-kind');
+    kind.value = 'referral';
+    resetBookingPicker();
+    document.querySelector('#request-service').focus();
+    return;
+  }
   if (button.dataset.bookingMonth) {
     const month = dateFromKey(bookingMonth + '-01');
     month.setUTCMonth(month.getUTCMonth() + Number(button.dataset.bookingMonth));
