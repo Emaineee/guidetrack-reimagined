@@ -8,7 +8,7 @@ export const topics = {
   anxiety: 'When worry builds, pause and notice what you can see, hear, and feel around you. Then choose a next step small enough to do in a few minutes. If worry is persistent or disrupting daily life, consider talking with a counselor.',
   loneliness: 'Feeling disconnected can be hard. Try one low-pressure step, such as greeting a classmate, asking someone to study together, or attending a campus activity. You can also reach out to the Guidance Center to talk through ways to find support.',
   habits: 'Choose one habit that feels manageable this week, such as a short walk or a regular meal. Attach it to something you already do, like walking after lunch. If it feels hard to repeat, make the step smaller.',
-  help: 'Open Guidance Personnel in GuideTrack to find the team and their university email addresses. You can send a brief note asking how to arrange a consultation and what to expect. Use Live scheduling to request a published appointment time.',
+  help: 'Open Guidance Personnel in GuideTrack to find the team and their university email addresses. You can send a brief note asking how to arrange a consultation and what to expect. Use Appointments to request a published appointment time.',
   friend: 'Ask your friend privately how they are doing and listen without rushing to solve the problem. You can offer to sit with them while they reach out to a trusted person or counselor. If they may be in immediate danger, seek urgent help.',
   other: 'I can share general information on exam stress, sleep routines, worry, loneliness, or finding student support. Which of those would you like to explore? For personal or clinical questions, speak with your Guidance Center or a health professional.',
 };

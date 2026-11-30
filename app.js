@@ -62,10 +62,10 @@ function previewNote() {
 
 function home() {
   const links = [
-    ['/scheduling.html', 'Book an appointment', 'Choose a counselor or staff member and request an available time.'],
-    ['/scheduling.html#my-requests', 'Check my requests', 'See whether your appointment or referral has been accepted.'],
+    ['/#appointments', 'Book an appointment', 'Choose a counselor or staff member and request an available time.'],
+    ['/#appointments/requests', 'Check my requests', 'See whether your appointment or referral has been accepted.'],
     ['#guidance', 'Find a counselor', 'Find the right person and their university email address.'],
-    ['/scheduling.html?request=referral', 'Send a self-referral', 'Ask for guidance support without booking a time first.'],
+    ['/#appointments/referral', 'Send a self-referral', 'Ask for guidance support without booking a time first.'],
   ];
   return `<section class="portal-hero">
     <div class="portal-hero-copy">
@@ -76,7 +76,7 @@ function home() {
       <h1>We care. We listen.<br><em>We understand.</em></h1>
       <p>If you need hands to care, ears to listen, and a heart to understand, we are here for you.</p>
       <div class="portal-hero-actions">
-        <a class="btn gold" href="/scheduling.html">Book an appointment <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn gold" href="/#appointments">Book an appointment <span aria-hidden="true">&rarr;</span></a>
         <a class="portal-hero-link" href="#guidance">Meet your guidance team</a>
       </div>
     </div>
@@ -92,7 +92,7 @@ function home() {
   <section class="portal-wellbeing" aria-labelledby="portal-wellbeing">
     <div><h2 id="portal-wellbeing">Make space for well-being.</h2>
       <p>Explore practical ways to handle stress, find support, and help a friend.</p></div>
-    <div class="portal-hero-actions"><a class="btn gold" href="#wellbeing">Explore Student Well-being <span aria-hidden="true">&rarr;</span></a><a class="portal-hero-link" href="/scheduling.html#my-requests">View my requests</a></div>
+    <div class="portal-hero-actions"><a class="btn gold" href="#wellbeing">Explore Student Well-being <span aria-hidden="true">&rarr;</span></a><a class="portal-hero-link" href="/#appointments/requests">View my requests</a></div>
   </section>`;
 }
 
@@ -232,17 +232,18 @@ function visitsList(visits) {
 }
 
 function appointments() {
-  const person = selectedPerson(location.hash.split('/')[1]);
-  const booking = '/scheduling.html' + (person ? '?staff=' + encodeURIComponent(person.email) : '');
-  return intro('Appointments', 'Find a published time or check the status of a request.') +
-    `<section class="appointment-entry" aria-labelledby="appointment-heading">
-      <div><h2 id="appointment-heading">Schedule a guidance visit</h2>
-      <p>Choose a team member, select a service, and request an available time.</p></div>
-      <div class="appointment-actions">
-        <a class="btn appointment-primary" href="${booking}">Find an appointment <span aria-hidden="true">&rarr;</span></a>
-        <a class="btn appointment-secondary" href="/scheduling.html#my-requests">View my requests</a>
-      </div>
-    </section><details class="appointment-practice"><summary>Practice appointment workflow</summary>` +
+  return `<div id="appointments-panel" class="scheduling-page">
+      <section class="scheduling-heading" aria-labelledby="scheduling-title">
+        <div><h1 class="page-title" id="scheduling-title">Appointments</h1>
+          <p class="subtitle" id="scheduling-intro">Loading appointments and referrals.</p></div>
+        <div class="workflow-actions">
+          <a id="staff-test-link" class="btn outline" href="/staff-test" hidden>Staff test view</a>
+          <button id="scheduling-refresh" type="button" class="btn outline">Refresh schedule</button>
+        </div>
+      </section>
+      <p id="scheduling-status" class="note" role="status" hidden></p>
+      <div id="scheduling-workspace"></div>
+    </div><details class="appointment-practice"><summary>Practice appointment workflow</summary>` +
     `<div class="two-col"><section class="panel"><h2 class="section-title">Schedule a sample visit</h2>
     ${previewNote()}${visitForm(false)}</section><section class="panel"><div class="calendar-list-heading"><h2 class="section-title">Scheduled visits</h2><a class="workflow-link" href="#calendar">Open calendar</a></div>
     ${visitsList(state.visits.filter(visit => visit.kind === 'appointment' && canSeeVisit(visit)))}</section></div></details>`;
@@ -261,9 +262,9 @@ function dashboard() {
   const options = Object.entries(roles).map(([id, label]) => `<option value="${id}" ${id === state.role ? 'selected' : ''}>${label}</option>`).join('');
   return intro('Dashboard', 'Keep track of your guidance requests and upcoming visits.') +
     `<section class="panel dashboard-live" aria-labelledby="dashboard-live-title">
-      <div><h2 id="dashboard-live-title" class="section-title">Live scheduling</h2>
+      <div><h2 id="dashboard-live-title" class="section-title">Appointments</h2>
       <p id="dashboard-live-status" role="status">Loading your request summary.</p></div>
-      <div class="workflow-actions"><a class="btn maroon" href="/scheduling.html#my-requests">Open requests</a></div>
+      <div class="workflow-actions"><a class="btn maroon" href="/#appointments/requests">Open requests</a></div>
       <div id="dashboard-live-metrics" class="dashboard-live-metrics"></div>
     </section><details class="dashboard-practice"><summary>Practice workspace</summary>` +
     `<section class="panel role-panel">${field('Preview role', 'role', `<select id="role">${options}</select>`)}
@@ -291,7 +292,7 @@ function messages() {
 function referrals() {
   const referrals = state.referrals.filter(canSeeReferral);
   return intro('Referrals', 'Send a self-referral or practice filling out a referral form.') +
-    `<div class="two-col"><section class="panel"><h2 class="section-title">Practice referral form</h2><p><a class="workflow-link" href="/scheduling.html?request=referral">Send a real self-referral</a></p>${previewNote()}
+    `<div class="two-col"><section class="panel"><h2 class="section-title">Practice referral form</h2><p><a class="workflow-link" href="/#appointments/referral">Send a real self-referral</a></p>${previewNote()}
     <form class="workflow-form" id="referral-form">
       ${field('Referral type', 'referral-type', select('referral-type', '<option>Self-referral</option><option>Referral for someone else</option>', 'Choose a type'))}
       ${field('Student reference', 'student-reference', '<input id="student-reference" maxlength="80" placeholder="Sample student or ID" required>')}
@@ -477,6 +478,13 @@ function render(scroll = true) {
   if (keepPracticeOpen) content.querySelector('.dashboard-practice').open = true;
   if (page === 'dashboard' && typeof loadDashboard === 'function') loadDashboard();
   if (page === 'messages' && selectedPerson(personId)) content.querySelector('#recipient').value = personId;
+  if (page === 'appointments' && typeof mountScheduling === 'function') {
+    mountScheduling(content.querySelector('#appointments-panel'), {
+      staff: selectedPerson(personId)?.email,
+      referral: personId === 'referral',
+      requests: personId === 'requests',
+    });
+  }
   if (page === 'appointments' && selectedPerson(personId)) {
     content.querySelector('#personnel').value = personId;
     if (personId === 'guevarra') content.querySelector('#service').value = 'Psychological testing';

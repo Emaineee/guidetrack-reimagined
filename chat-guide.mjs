@@ -1,35 +1,35 @@
 export const guides = {
   booking: {
-    reply: 'To request a real appointment, open Live scheduling.\n1. Select Appointment, then choose a guidance team member and service.\n2. Pick one of that staff member\'s published dates and times. Times are shown in Philippine time.\n3. Select Send request. Open My requests to check its status. Pending means the staff member still needs to review it.',
-    path: '/scheduling.html', label: 'Open Live scheduling',
+    reply: 'To request a real appointment, open Appointments.\n1. Select Appointment, then choose a guidance team member and service.\n2. Pick one of that staff member\'s published dates and times. Times are shown in Philippine time.\n3. Select Send request. Open My requests to check its status. Pending means the staff member still needs to review it.',
+    path: '/#appointments', label: 'Open Appointments',
   },
   availability: {
-    reply: 'Open Live scheduling and pick a guidance team member. Use Filter times by date to narrow the available slots. Staff publish times between 8:00 AM and 6:00 PM Philippine time. If no times appear, try another team member or ask your counselor about availability using the email in the directory.',
-    path: '/scheduling.html', label: 'Check available times',
+    reply: 'Open Appointments and pick a guidance team member. Use Filter times by date to narrow the available slots. Staff publish times between 8:00 AM and 6:00 PM Philippine time. If no times appear, try another team member or ask your counselor about availability using the email in the directory.',
+    path: '/#appointments', label: 'Check available times',
   },
   status: {
     reply: 'Open My requests. Pending means it is waiting for staff review, Accepted means staff approved it, Ongoing means the visit has started, and Completed means staff marked it finished. You can filter the list by status, type, or scheduled date.',
-    path: '/scheduling.html#my-requests', label: 'Open My requests',
+    path: '/#appointments/requests', label: 'Open My requests',
   },
   cancellation: {
     reply: 'Open My requests, find the appointment or referral, then choose Cancel request and confirm. You can cancel your own Pending or Accepted requests. For a different appointment time, cancel the original request and submit a new one from an available slot. If the visit is already ongoing, contact the Guidance Center.',
-    path: '/scheduling.html#my-requests', label: 'Manage my requests',
+    path: '/#appointments/requests', label: 'Manage my requests',
   },
   export: {
     reply: 'Open My requests and look for Add to calendar on an accepted appointment with a time. Download the calendar file and open it in your calendar app. Copy time also lets you copy the appointment date and Philippine time.',
-    path: '/scheduling.html#my-requests', label: 'Find my appointment',
+    path: '/#appointments/requests', label: 'Find my appointment',
   },
   referrals: {
-    reply: 'For a real self-referral, open Live scheduling, choose Self-referral, select a guidance team member and service, then choose Send request. Self-referrals do not require you to book a time first. Check My requests for updates. The separate practice referral form is for sample data.',
-    path: '/scheduling.html?request=referral', label: 'Start a self-referral',
+    reply: 'For a real self-referral, open Appointments, choose Self-referral, select a guidance team member and service, then choose Send request. Self-referrals do not require you to book a time first. Check My requests for updates. The separate practice referral form is for sample data.',
+    path: '/#appointments/referral', label: 'Start a self-referral',
   },
   directory: {
-    reply: 'Open Guidance Personnel to find staff roles, clusters, and university email addresses. Search by name, role, or cluster and use the email link to contact someone directly. For a real appointment request, choose a published time in Live scheduling.',
+    reply: 'Open Guidance Personnel to find staff roles, clusters, and university email addresses. Search by name, role, or cluster and use the email link to contact someone directly. For a real appointment request, choose a published time in Appointments.',
     path: '/#guidance', label: 'Open Guidance Personnel',
   },
   testing: {
-    reply: 'For psychological testing, use Live scheduling and select Psychological testing as the service. The Guidance Personnel directory lists Brian Nickie B. Guevarra as the psychometrician. Ask the center about eligibility, preparation, and available assessments.',
-    path: '/scheduling.html', label: 'Go to Live scheduling',
+    reply: 'For psychological testing, use Appointments and select Psychological testing as the service. The Guidance Personnel directory lists Brian Nickie B. Guevarra as the psychometrician. Ask the center about eligibility, preparation, and available assessments.',
+    path: '/#appointments', label: 'Go to Appointments',
   },
   walkin: {
     reply: 'To ask about an unscheduled visit, contact the Guidance Center directly for its current walk-in arrangements. The Walk-ins page in GuideTrack is a practice workflow and does not check you in at the office.',
@@ -45,15 +45,15 @@ export const guides = {
   },
   calendar: {
     reply: 'Use My requests for real appointments and Add to calendar for an accepted visit with a scheduled time. The Practice calendar is a separate tool for exploring sample appointments, walk-ins, and follow-ups.',
-    path: '/scheduling.html#my-requests', label: 'See my live requests',
+    path: '/#appointments/requests', label: 'See my live requests',
   },
   login: {
     reply: 'Use Log in with the email and password you signed up with. Students can create an account with a regular email address. Staff activation uses a privately issued invitation and the assigned university email. Never share a password or invitation code in this chat.',
     path: '/login.html', label: 'Open Log in',
   },
   staff: {
-    reply: 'Activated personnel can open Live scheduling to publish availability and manage their assigned requests. The workspace allows staff to accept or decline, refer to a colleague, start a visit, and mark it completed. Staff access is assigned separately from student sign-up.',
-    path: '/scheduling.html', label: 'Open the scheduling workspace',
+    reply: 'Activated personnel can open Appointments to publish availability and manage their assigned requests. The workspace allows staff to accept or decline, refer to a colleague, start a visit, and mark it completed. Staff access is assigned separately from student sign-up.',
+    path: '/#appointments', label: 'Open the scheduling workspace',
   },
   privacy: {
     reply: 'Leave names, student IDs, passwords, and private case details out of this chat and the practice forms. For questions about what the Guidance Center records, who can see it, or the limits of confidentiality, ask your counselor before sharing sensitive information.',

@@ -1,12 +1,12 @@
 const routes = [
   ['Home', '/#home', 'Start here'], ['Dashboard', '/#dashboard', 'Portal'],
   ['Guidance Personnel', '/#guidance', 'Find a counselor or staff email'],
-  ['Book an appointment', '/scheduling.html', 'Find an available time with a counselor'],
-  ['Send a self-referral', '/scheduling.html?request=referral', 'Ask the Guidance Center for support'],
+  ['Book an appointment', '/#appointments', 'Find an available time with a counselor'],
+  ['Send a self-referral', '/#appointments/referral', 'Ask the Guidance Center for support'],
   ['Preview calendar', '/#calendar', 'Explore appointment workflows with sample visits'],
   ['Student Well-being', '/#wellbeing', 'Self-help and workshop topics'],
   ['Urgent support', '/#wellbeing/urgent', 'Find urgent help'],
-  ['Check my requests', '/scheduling.html#my-requests', 'Track appointment and referral status'],
+  ['Check my requests', '/#appointments/requests', 'Track appointment and referral status'],
   ['Settings', '/settings.html', 'Display, text size, and motion preferences'],
   ['Resources', '/#resources', 'Guidance and campus resources'],
 ];
