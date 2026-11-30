@@ -123,7 +123,7 @@ function mountScheduling(root, options = {}) {
       Ongoing: button('complete', row.id, 'Complete'),
     }[row.status] : ['Pending','Accepted'].includes(row.status) ? button('cancel', row.id, 'Cancel request') : '';
     const confirmed = row.starts_at && ['Accepted','Ongoing'].includes(row.status) && !testing;
-    return `<article class="visit-card"><div class="visit-heading"><h3>${escapeText(row.service)}</h3><span class="visit-status">${escapeText(row.status)}</span></div>
+    return `<article class="visit-card request-record" data-status="${escapeText(row.status)}"><div class="visit-heading"><h3>${escapeText(row.service)}</h3><span class="visit-status">${escapeText(row.status)}</span></div>
       <p>${row.kind === 'referral' ? 'Referral' : 'Appointment'} &middot; ${row.starts_at ? timeLabel(row.starts_at) : 'Time to be arranged'}</p>
       <p>${escapeText(schedule.staffMode ? row.student_email : person?.name || 'Guidance Center')}</p>
       <div class="workflow-actions">${actions || ''}
@@ -135,8 +135,8 @@ function mountScheduling(root, options = {}) {
   }
 
   function staffTools() {
-    return `<section class="panel"><h2 class="section-title">Publish availability</h2>
-      <p class="subtitle">Choose a date and any time range between 8:00 AM and 6:00 PM Philippine time. Students can book 15-minute slots within that range.</p>
+    return `<section class="panel staff-availability"><header class="staff-availability-header"><h2 class="section-title">Publish availability</h2>
+      <p class="subtitle">Choose a date and any time range between 8:00 AM and 6:00 PM Philippine time. Students can book 15-minute slots within that range.</p></header>
       <form id="slot-form" class="workflow-form">
         <div class="visit-date-fields">
           <div class="field"><label for="slot-date">Date</label><input id="slot-date" name="date" type="date" min="${pht(Date.now()).slice(0,10)}" required></div>
@@ -145,9 +145,9 @@ function mountScheduling(root, options = {}) {
         </div>
         <button class="btn maroon" type="submit">Publish availability</button>
       </form>
-      <h3>Upcoming availability</h3>
+      <div class="staff-slots-heading"><h3>Upcoming availability</h3><span>${schedule.slots.length} ${schedule.slots.length === 1 ? 'slot' : 'slots'}</span></div>
       ${schedule.slots.length ? schedule.slots.map(slot => `<div class="scheduling-slot"><span>${timeLabel(slot.starts_at)}</span>
-        ${slot.reserved ? '<span>Reserved</span>' : `<button type="button" class="btn outline" data-remove-slot="${slot.id}">Remove</button>`}</div>`).join('') : '<p class="empty">No published times yet.</p>'}
+        ${slot.reserved ? '<span class="staff-slot-reserved">Reserved</span>' : `<button type="button" class="btn outline" data-remove-slot="${slot.id}">Remove</button>`}</div>`).join('') : '<p class="empty">No published times yet.</p>'}
     </section>`;
   }
 
@@ -246,7 +246,7 @@ function mountScheduling(root, options = {}) {
     }
     root.querySelector('#scheduling-title').textContent = testing ? 'Guidance Personnel test view' : schedule.staffMode ? 'Manage appointments' : 'Appointments';
     root.querySelector('#scheduling-intro').textContent = testing ? 'Practice with sample requests and availability. Changes reset when you reload and never reach the live schedule.' : schedule.staffMode ? 'Manage your availability and assigned appointments and referrals.' : 'Request a time or send a self-referral, then check its status here.';
-    workspace.innerHTML = `${scheduleHighlights()}<div class="two-col scheduling-columns">${schedule.staffMode ? staffTools() : studentTools()}
+    workspace.innerHTML = `${scheduleHighlights()}<div class="two-col scheduling-columns${schedule.staffMode ? ' staff-columns' : ''}">${schedule.staffMode ? staffTools() : studentTools()}
       <section class="panel request-history" id="my-requests"><h2 class="section-title">${schedule.staffMode ? 'Assigned requests' : 'My requests'}</h2>
       ${requestControls()}</section></div>`;
     drawRequests();

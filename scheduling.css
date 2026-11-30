@@ -78,3 +78,34 @@
 @media (max-width:390px) {
   .scheduling-page .request-history .request-filters { grid-template-columns:1fr; }
 }
+
+.scheduling-page .staff-columns .staff-availability {
+  overflow: hidden; padding: 0; border-color: #decbd8; box-shadow: 0 15px 34px #3a112118;
+}
+.staff-availability-header {
+  padding: clamp(18px, 3vw, 27px);
+  background: radial-gradient(ellipse at 100% 0%, #8b3d63, transparent 75%), #3d162d;
+  color: #fff7fa;
+}
+.scheduling-page .staff-columns .staff-availability-header .section-title { color: #fff7fa; }
+.scheduling-page .staff-availability-header .subtitle { color: #f0dbe7; margin: 7px 0 0; line-height: 1.55; }
+.staff-availability .workflow-form { padding: 18px clamp(15px, 3vw, 26px); margin: 0; background: #fcf8fb; }
+.staff-availability .workflow-form .visit-date-fields .field:first-child { grid-column: 1 / -1; }
+.staff-availability .workflow-form button { min-height: 44px; box-shadow: 0 5px 12px #4c163120; }
+.staff-slots-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 15px clamp(15px, 3vw, 26px) 8px; }
+.staff-slots-heading h3 { margin: 0; color: #4a1c37; font-size: 16px; }
+.staff-slots-heading span { color: #665461; font-size: 12px; font-weight: 700; }
+.staff-availability .scheduling-slot, .staff-availability > .empty { margin-inline: clamp(15px, 3vw, 26px); }
+.staff-availability .scheduling-slot:last-child { margin-bottom: 12px; }
+.staff-slot-reserved { background: #f3e5ed; color: #642d4b; border-radius: 20px; padding: 5px 9px; font-size: 12px; font-weight: 800; }
+
+.scheduling-page .staff-columns .request-history { box-shadow: 0 15px 34px #3a112116; border-color: #decbd8; }
+.scheduling-page .staff-columns .request-history .request-record {
+  border-left: 4px solid var(--request-accent, #b18da4); background: linear-gradient(105deg, #fff, #fcf9fb);
+}
+.request-record[data-status="Pending"] { --request-accent: #b98236; --request-chip: #f7e9ce; --request-ink: #704608; }
+.request-record[data-status="Accepted"], .request-record[data-status="Completed"] { --request-accent: #628675; --request-chip: #e2eee7; --request-ink: #2c5d48; }
+.request-record[data-status="Ongoing"] { --request-accent: #845e9a; --request-chip: #efe4f5; --request-ink: #5c3972; }
+.scheduling-page .staff-columns .request-record .visit-status { background: var(--request-chip, #eee6eb); color: var(--request-ink, #584451); }
+.scheduling-page .staff-columns .request-record [data-decision="accept"] { color: #fff; background: #6a2547; }
+.scheduling-page .staff-columns .request-record .workflow-form { border-top: 1px solid #e9dce5; padding-top: 12px; }
