@@ -184,3 +184,15 @@
   .portal-service { min-height: 0; }
   .portal-page .topbar .btn, .portal-page .menu { font-size: 12px; }
 }
+
+.portal-page .topbar .back-button {
+  min-height: 44px; padding: 9px 13px; gap: 8px; border-radius: 9px;
+  background: #f2e5ed; border: 1px solid #b4849e; color: #45172c;
+  font-size: 14px; font-weight: 800; white-space: nowrap;
+}
+.portal-page .topbar .back-button:hover { background: #e9d5e1; }
+.back-button span { font-size: 19px; line-height: 1; }
+@media (max-width: 460px) {
+  .scheduling-header { flex-wrap: wrap; }
+  .portal-page .topbar .back-button { padding-inline: 10px; font-size: 13px; }
+}
