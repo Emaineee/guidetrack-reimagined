@@ -232,10 +232,20 @@ function visitsList(visits) {
 }
 
 function appointments() {
-  return intro('Appointments', 'Schedule a visit in Philippine time. Reminders appear here within 10 minutes of the start time while GuideTrack is open.') +
-    `<div class="two-col"><section class="panel"><h2 class="section-title">Schedule a visit</h2><p><a class="workflow-link" href="scheduling.html">Request an appointment with published staff availability</a></p>
+  const person = selectedPerson(location.hash.split('/')[1]);
+  const booking = '/scheduling.html' + (person ? '?staff=' + encodeURIComponent(person.email) : '');
+  return intro('Appointments', 'Find a published time or check the status of a request.') +
+    `<section class="appointment-entry" aria-labelledby="appointment-heading">
+      <div><h2 id="appointment-heading">Schedule a guidance visit</h2>
+      <p>Choose a team member, select a service, and request an available time.</p></div>
+      <div class="appointment-actions">
+        <a class="btn appointment-primary" href="${booking}">Find an appointment <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn appointment-secondary" href="/scheduling.html#my-requests">View my requests</a>
+      </div>
+    </section><details class="appointment-practice"><summary>Practice appointment workflow</summary>` +
+    `<div class="two-col"><section class="panel"><h2 class="section-title">Schedule a sample visit</h2>
     ${previewNote()}${visitForm(false)}</section><section class="panel"><div class="calendar-list-heading"><h2 class="section-title">Scheduled visits</h2><a class="workflow-link" href="#calendar">Open calendar</a></div>
-    ${visitsList(state.visits.filter(visit => visit.kind === 'appointment' && canSeeVisit(visit)))}</section></div>`;
+    ${visitsList(state.visits.filter(visit => visit.kind === 'appointment' && canSeeVisit(visit)))}</section></div></details>`;
 }
 
 function walkIns() {
@@ -457,7 +467,9 @@ function render(scroll = true) {
     else link.removeAttribute('aria-current');
   });
   const keepPracticeOpen = !scroll && page === 'dashboard' && content.querySelector('.dashboard-practice')?.open;
+  const keepAppointmentOpen = !scroll && page === 'appointments' && content.querySelector('.appointment-practice')?.open;
   content.innerHTML = page === 'wellbeing' ? wellbeing(personId) : pages[page]();
+  if (keepAppointmentOpen) content.querySelector('.appointment-practice').open = true;
   if (keepPracticeOpen) content.querySelector('.dashboard-practice').open = true;
   if (page === 'dashboard' && typeof loadDashboard === 'function') loadDashboard();
   if (page === 'messages' && selectedPerson(personId)) content.querySelector('#recipient').value = personId;

@@ -131,3 +131,33 @@
   .portal-identity .portal-emblem { width: 46px; height: 46px; }
   .portal-identity strong { font-size: 14px; }
 }
+
+.appointment-entry {
+  display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: clamp(23px, 5vw, 44px); border-radius: 18px;
+  background: radial-gradient(ellipse at top right, #8a3650, transparent 65%), #431529;
+  color: #fff5ee; box-shadow: 0 12px 30px #43152926;
+}
+.appointment-entry h2 { margin: 0; font: 800 clamp(23px, 4vw, 34px)/1.15 Manrope, sans-serif; letter-spacing: -.04em; }
+.appointment-entry p { margin: 8px 0 0; color: #f4dce4; line-height: 1.55; }
+.appointment-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn.appointment-primary, .btn.appointment-secondary { min-height: 48px; padding: 12px 17px; font-size: 14px; border-radius: 11px; }
+.btn.appointment-primary { background: #f6cc76; color: #3c1723; border: 1px solid #edbb5e; box-shadow: inset 0 1px #fff8dc, 0 4px 10px #2e0f2125; }
+.btn.appointment-primary:hover { background: #ffda8d; }
+.btn.appointment-primary:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+.btn.appointment-secondary { color: #fff4e9; border: 1px solid #ddbac699; background: #ffffff12; }
+.btn.appointment-secondary:hover { background: #ffffff28; }
+.appointment-entry :focus-visible { outline-color: #ffd779; }
+.appointment-practice { margin-top: 22px; }
+.appointment-practice > summary { color: var(--maroon); cursor: pointer; font-weight: 800; padding-block: 10px; }
+.appointment-practice .two-col { margin-top: 10px; }
+.booking-panel .booking-intro { color: var(--portal-muted); margin: 7px 0 0; line-height: 1.5; }
+.booking-step { display: grid; min-width: 0; gap: 12px; margin: 0; padding: 14px; border: 1px solid #e6d9e1; border-radius: 12px; background: #fbf7fa; }
+.booking-step legend { padding-inline: 6px; font-weight: 800; color: var(--maroon-deep); }
+.booking-step[hidden] { display: none; }
+.booking-hint { margin: 0; color: var(--portal-muted); font-size: 13px; line-height: 1.5; }
+.booking-form > .appointment-primary { justify-self: stretch; justify-content: space-between; }
+@media (max-width: 430px) {
+  .appointment-actions { width: 100%; }
+  .appointment-actions .btn { width: 100%; }
+}

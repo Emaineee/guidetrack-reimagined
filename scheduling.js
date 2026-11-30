@@ -130,14 +130,20 @@ function staffTools() {
 }
 
 function studentTools() {
-  return `<section class="panel"><h2 class="section-title">Send a request</h2>
-    <form id="request-form" class="workflow-form">
+  return `<section class="panel booking-panel"><h2 class="section-title">New guidance request</h2>
+    <p class="booking-intro">You can track your request here after sending it.</p>
+    <form id="request-form" class="workflow-form booking-form">
+      <fieldset class="booking-step"><legend>Visit details</legend>
       <div class="field"><label for="request-kind">Request type</label><select name="kind" id="request-kind"><option value="appointment">Appointment</option><option value="referral">Self-referral</option></select></div>
       <div class="field"><label for="request-staff">Guidance personnel</label><select name="staff" id="request-staff" required><option value="">Select personnel</option>${people()}</select></div>
       <div class="field"><label for="request-service">Service</label><select name="service" id="request-service" required><option value="">Select a service</option>${services.map(service => `<option>${service}</option>`).join('')}</select></div>
+      </fieldset>
+      <fieldset class="booking-step" id="booking-time-step"><legend>Choose a time</legend>
+      <p id="booking-availability" class="booking-hint" role="status">Choose guidance personnel to see published times.</p>
       <div class="field" id="slot-day-field"><label for="request-day">Filter times by date</label><select id="request-day"><option value="">All dates</option></select></div>
       <div class="field" id="request-slot-field"><label for="request-slot">Available Philippine time</label><select name="slot" id="request-slot" required><option value="">Choose personnel first</option></select></div>
-      <button class="btn maroon" type="submit">Send request</button>
+      </fieldset>
+      <button class="btn appointment-primary" type="submit">Send request <span aria-hidden="true">&rarr;</span></button>
     </form>
   </section>`;
 }
@@ -210,8 +216,11 @@ function draw() {
     <section class="panel" id="my-requests"><h2 class="section-title">${schedule.staffMode ? 'Assigned requests' : 'My requests'}</h2>
     ${requestControls()}</section></div>`;
   drawRequests();
-  if (!schedule.staffMode && new URLSearchParams(location.search).get('request') === 'referral') {
-    document.querySelector('#request-kind').value = 'referral';
+  if (!schedule.staffMode) {
+    const params = new URLSearchParams(location.search);
+    if (params.get('request') === 'referral') document.querySelector('#request-kind').value = 'referral';
+    const person = schedule.staff.find(item => item.email === params.get('staff'));
+    if (person) document.querySelector('#request-staff').value = person.email;
     updateSlots(false);
   }
   if (location.hash === '#my-requests') document.querySelector('#my-requests').scrollIntoView();
@@ -225,14 +234,19 @@ function updateSlots(preserveDay) {
   const select = document.querySelector('#request-slot');
   const staff = document.querySelector('#request-staff').value;
   const referral = document.querySelector('#request-kind').value === 'referral';
+  document.querySelector('#booking-time-step').hidden = referral;
   field.hidden = referral;
   dayField.hidden = referral;
-  select.disabled = referral;
+
   const slots = schedule.slots.filter(slot => slot.staff_email === staff);
   const dates = [...new Set(slots.map(slot => slot.starts_at.slice(0,10)))];
+  day.disabled = referral || !dates.length;
+  document.querySelector('#booking-availability').textContent = slots.length ? slots.length + (slots.length === 1 ? ' published time' : ' published times') + ' in Philippine time.' : staff ? 'No published times yet. Try another team member or check again later.' : 'Choose guidance personnel to see published times.';
   day.innerHTML = '<option value="">All dates</option>' + dates.map(date => `<option>${date}</option>`).join('');
   day.value = dates.includes(previous) ? previous : '';
   const visible = slots.filter(slot => !day.value || slot.starts_at.startsWith(day.value));
+  select.disabled = referral || !visible.length;
+  document.querySelector('#request-form button[type=submit]').disabled = !referral && !visible.length;
   select.innerHTML = `<option value="">${visible.length ? 'Choose an available time' : staff ? 'No published times available' : 'Choose personnel first'}</option>` +
     visible.map(slot => `<option value="${slot.id}">${timeLabel(slot.starts_at)}</option>`).join('');
 }
