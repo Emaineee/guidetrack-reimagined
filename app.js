@@ -460,6 +460,10 @@ const pages = { home, dashboard, appointments, calendar, 'walk-in': walkIns, gui
 
 function render(scroll = true) {
   const [route, personId] = location.hash.slice(1).split('/');
+  if (route === 'calendar') {
+    location.replace('#appointments/live-calendar');
+    return;
+  }
   const page = Object.hasOwn(pages, route) ? route : 'home';
   document.querySelector('#crumb').textContent = titles[page];
   document.querySelectorAll('#nav a').forEach(link => {

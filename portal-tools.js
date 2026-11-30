@@ -3,7 +3,7 @@ const routes = [
   ['Guidance Personnel', '/#guidance', 'Find a counselor or staff email'],
   ['Book an appointment', '/#appointments', 'Find an available time with a counselor'],
   ['Send a self-referral', '/#appointments/referral', 'Ask the Guidance Center for support'],
-  ['Preview calendar', '/#calendar', 'Explore appointment workflows with sample visits'],
+  ['Live calendar', '/#appointments/live-calendar', 'See ongoing sessions and confirmed appointments'],
   ['Student Well-being', '/#wellbeing', 'Self-help and workshop topics'],
   ['Urgent support', '/#wellbeing/urgent', 'Find urgent help'],
   ['Check my requests', '/#appointments/requests', 'Track appointment and referral status'],

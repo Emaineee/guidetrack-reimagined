@@ -44,8 +44,8 @@ export const guides = {
     path: '/settings.html', label: 'Open Settings',
   },
   calendar: {
-    reply: 'Use My requests for real appointments and Add to calendar for an accepted visit with a scheduled time. The Practice calendar is a separate tool for exploring sample appointments, walk-ins, and follow-ups.',
-    path: '/#appointments/requests', label: 'See my live requests',
+    reply: 'Use My requests for real appointments and Add to calendar for an accepted visit with a scheduled time. The Live calendar shows ongoing sessions and confirmed upcoming appointments.',
+    path: '/#appointments/live-calendar', label: 'Open Live calendar',
   },
   login: {
     reply: 'Use Log in with the email and password you signed up with. Students can create an account with a regular email address. Staff activation uses a privately issued invitation and the assigned university email. Never share a password or invitation code in this chat.',
