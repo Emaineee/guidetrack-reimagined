@@ -247,10 +247,7 @@ function appointments(section) {
       </nav>
       <p id="scheduling-status" class="note" role="status" hidden></p>
       <div id="scheduling-workspace"></div>
-    </div><details class="appointment-practice" ${section === 'live-calendar' ? 'hidden' : ''}><summary>Practice appointment workflow</summary>` +
-    `<div class="two-col"><section class="panel"><h2 class="section-title">Schedule a sample visit</h2>
-    ${previewNote()}${visitForm(false)}</section><section class="panel"><div class="calendar-list-heading"><h2 class="section-title">Scheduled visits</h2><a class="workflow-link" href="#calendar">Open calendar</a></div>
-    ${visitsList(state.visits.filter(visit => visit.kind === 'appointment' && canSeeVisit(visit)))}</section></div></details>`;
+    </div>`;
 }
 
 function walkIns() {
@@ -476,9 +473,7 @@ function render(scroll = true) {
     else link.removeAttribute('aria-current');
   });
   const keepPracticeOpen = !scroll && page === 'dashboard' && content.querySelector('.dashboard-practice')?.open;
-  const keepAppointmentOpen = !scroll && page === 'appointments' && content.querySelector('.appointment-practice')?.open;
   content.innerHTML = page === 'wellbeing' || page === 'appointments' ? pages[page](personId) : pages[page]();
-  if (keepAppointmentOpen) content.querySelector('.appointment-practice').open = true;
   if (keepPracticeOpen) content.querySelector('.dashboard-practice').open = true;
   if (page === 'dashboard' && typeof loadDashboard === 'function') loadDashboard();
   if (page === 'messages' && selectedPerson(personId)) content.querySelector('#recipient').value = personId;
@@ -489,10 +484,6 @@ function render(scroll = true) {
       requests: personId === 'requests',
       liveCalendar: personId === 'live-calendar',
     });
-  }
-  if (page === 'appointments' && selectedPerson(personId)) {
-    content.querySelector('#personnel').value = personId;
-    if (personId === 'guevarra') content.querySelector('#service').value = 'Psychological testing';
   }
   if (scroll) {
     const wasOpen = menu.getAttribute?.('aria-expanded') === 'true';
