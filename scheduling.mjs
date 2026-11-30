@@ -85,6 +85,23 @@ export async function scheduling(request, db, email, staffMember) {
 
   if (!staffMember) return json({ error: 'Guidance Personnel access required.' }, 403);
   if (pathname === '/api/scheduling/slots') {
+    if (body.action === 'add-range') {
+      if (!validTime(body.start) || !validTime(body.end) ||
+          body.start.slice(0, 10) !== body.end.slice(0, 10) || body.end <= body.start) {
+        return json({ error: 'Choose a future start and a later end on the same day, between 8:00 AM and 6:00 PM PHT.' }, 400);
+      }
+      const start = Date.parse(body.start + ':00Z');
+      const end = Date.parse(body.end + ':00Z');
+      const statements = [];
+      for (let time = start; time < end; time += 15 * 60_000) {
+        statements.push(db.prepare(`INSERT INTO staff_slots (staff_email, starts_at) VALUES (?, ?)
+          ON CONFLICT(staff_email, starts_at) DO UPDATE SET withdrawn = 0 WHERE withdrawn = 1`)
+          .bind(email, new Date(time).toISOString().slice(0, 16)));
+      }
+      const results = await db.batch(statements);
+      const added = results.reduce((total, result) => total + result.meta.changes, 0);
+      return json({ added, alreadyPublished: statements.length - added }, added ? 201 : 200);
+    }
     if (body.action === 'add' && validTime(body.start)) {
       const result = await db.prepare(`INSERT INTO staff_slots (staff_email, starts_at) VALUES (?, ?)
         ON CONFLICT(staff_email, starts_at) DO UPDATE SET withdrawn = 0 WHERE withdrawn = 1`)

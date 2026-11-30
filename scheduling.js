@@ -46,6 +46,23 @@ let nextPracticeSlot = 2;
 
 function practiceApi(path, body) {
   if (!path) return practiceSchedule;
+  if (path === '/slots' && body.action === 'add-range') {
+    if (body.start <= pht(Date.now()) || body.end <= body.start) {
+      throw new Error('Choose a future start and a later end time.');
+    }
+    const start = Date.parse(body.start + ':00Z');
+    const end = Date.parse(body.end + ':00Z');
+    let added = 0;
+    for (let time = start; time < end; time += 15 * 60_000) {
+      const starts_at = new Date(time).toISOString().slice(0, 16);
+      if (!practiceSchedule.slots.some(slot => slot.starts_at === starts_at)) {
+        practiceSchedule.slots.push({ id: nextPracticeSlot++, starts_at, reserved: 0 });
+        added++;
+      }
+    }
+    practiceSchedule.slots.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    return { added, alreadyPublished: (end - start) / (15 * 60_000) - added };
+  }
   if (path === '/slots' && body.action === 'add') {
     if (body.start <= pht(Date.now())) throw new Error('Choose a future time.');
     if (practiceSchedule.slots.some(slot => slot.starts_at === body.start)) throw new Error('That time is already published.');
@@ -117,13 +134,14 @@ function requestCard(row) {
 
 function staffTools() {
   return `<section class="panel"><h2 class="section-title">Publish availability</h2>
-    <p class="subtitle">Add a future start time from 8:00 AM to 6:00 PM Philippine time.</p>
+    <p class="subtitle">Choose a date and any time range between 8:00 AM and 6:00 PM Philippine time. Students can book 15-minute slots within that range.</p>
     <form id="slot-form" class="workflow-form">
       <div class="visit-date-fields">
         <div class="field"><label for="slot-date">Date</label><input id="slot-date" name="date" type="date" min="${pht(Date.now()).slice(0,10)}" required></div>
-        <div class="field"><label for="slot-time">Time (PHT)</label><select id="slot-time" name="time" required><option value="">Choose a time</option>${givenTimes}</select></div>
+        <div class="field"><label for="slot-start">Start time</label><select id="slot-start" name="start" required><option value="">Choose start</option>${givenTimes}</select></div>
+        <div class="field"><label for="slot-end">End time</label><select id="slot-end" name="end" required><option value="">Choose end</option>${givenTimes}</select></div>
       </div>
-      <button class="btn maroon" type="submit">Publish time</button>
+      <button class="btn maroon" type="submit">Publish availability</button>
     </form>
     <h3>Upcoming availability</h3>
     ${schedule.slots.length ? schedule.slots.map(slot => `<div class="scheduling-slot"><span>${timeLabel(slot.starts_at)}</span>
@@ -304,8 +322,8 @@ async function run(action, successText) {
   refresh.disabled = true;
   try {
     if (action) {
-      await action();
-      message(successText);
+      const result = await action();
+      message(typeof successText === 'function' ? successText(result) : successText);
     }
     schedule = await api('');
     draw();
@@ -338,7 +356,12 @@ workspace.addEventListener('submit', event => {
   const form = event.target;
   const values = Object.fromEntries(new FormData(form));
   if (form.id === 'slot-form') {
-    run(() => api('/slots', { action: 'add', start: values.date + 'T' + values.time }), 'Availability published.');
+    if (values.end <= values.start) {
+      message('Choose an end time later than the start time.');
+      return;
+    }
+    run(() => api('/slots', { action: 'add-range', start: values.date + 'T' + values.start, end: values.date + 'T' + values.end }),
+      ({ added, alreadyPublished }) => `${added} new ${added === 1 ? 'slot' : 'slots'} published.${alreadyPublished ? ' ' + alreadyPublished + ' already published.' : ''}`);
   } else if (form.id === 'request-form') {
     if (values.kind === 'appointment' && !values.slot) return;
     run(() => api('/request', { ...values, slot: Number(values.slot) }), 'Request sent.');
