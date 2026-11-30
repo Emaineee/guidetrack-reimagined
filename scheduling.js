@@ -13,6 +13,8 @@ const givenTimes = Array.from({ length: 41 }, (_, index) => {
 }).join('');
 let schedule;
 let busy = false;
+let bookingMonth = "";
+let bookingDate = "";
 const requestFilters = { query: '', status: '', kind: '', date: '', order: 'newest' };
 const requestStatuses = ['Pending', 'Accepted', 'Ongoing', 'Completed', 'Declined', 'Cancelled'];
 
@@ -140,8 +142,20 @@ function studentTools() {
       </fieldset>
       <fieldset class="booking-step" id="booking-time-step"><legend>Choose a time</legend>
       <p id="booking-availability" class="booking-hint" role="status">Choose guidance personnel to see published times.</p>
-      <div class="field" id="slot-day-field"><label for="request-day">Filter times by date</label><select id="request-day"><option value="">All dates</option></select></div>
-      <div class="field" id="request-slot-field"><label for="request-slot">Available Philippine time</label><select name="slot" id="request-slot" required><option value="">Choose personnel first</option></select></div>
+      <div id="booking-picker" class="booking-picker" hidden>
+        <div class="booking-month">
+          <div class="booking-month-header">
+            <button class="btn outline" type="button" data-booking-month="-1" aria-label="Previous month">&larr;</button>
+            <strong id="booking-month-label" aria-live="polite"></strong>
+            <button class="btn outline" type="button" data-booking-month="1" aria-label="Next month">&rarr;</button>
+          </div>
+          <div id="booking-days" class="booking-days"></div>
+        </div>
+        <div class="booking-times">
+          <h3 id="booking-date-label">Available times</h3>
+          <div id="booking-times-list" class="booking-time-options"></div>
+        </div>
+      </div>
       </fieldset>
       <button class="btn appointment-primary" type="submit">Send request <span aria-hidden="true">&rarr;</span></button>
     </form>
@@ -221,34 +235,66 @@ function draw() {
     if (params.get('request') === 'referral') document.querySelector('#request-kind').value = 'referral';
     const person = schedule.staff.find(item => item.email === params.get('staff'));
     if (person) document.querySelector('#request-staff').value = person.email;
-    updateSlots(false);
+    resetBookingPicker();
   }
   if (location.hash === '#my-requests') document.querySelector('#my-requests').scrollIntoView();
 }
 
-function updateSlots(preserveDay) {
-  const field = document.querySelector('#request-slot-field');
-  const dayField = document.querySelector('#slot-day-field');
-  const day = document.querySelector('#request-day');
-  const previous = preserveDay ? day.value : '';
-  const select = document.querySelector('#request-slot');
-  const staff = document.querySelector('#request-staff').value;
-  const referral = document.querySelector('#request-kind').value === 'referral';
-  document.querySelector('#booking-time-step').hidden = referral;
-  field.hidden = referral;
-  dayField.hidden = referral;
+const bookingDateLabel = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const bookingMonthLabel = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+const bookingTimeLabel = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', timeStyle: 'short' });
+const dateFromKey = key => new Date(key + 'T00:00:00Z');
 
-  const slots = schedule.slots.filter(slot => slot.staff_email === staff);
-  const dates = [...new Set(slots.map(slot => slot.starts_at.slice(0,10)))];
-  day.disabled = referral || !dates.length;
-  document.querySelector('#booking-availability').textContent = slots.length ? slots.length + (slots.length === 1 ? ' published time' : ' published times') + ' in Philippine time.' : staff ? 'No published times yet. Try another team member or check again later.' : 'Choose guidance personnel to see published times.';
-  day.innerHTML = '<option value="">All dates</option>' + dates.map(date => `<option>${date}</option>`).join('');
-  day.value = dates.includes(previous) ? previous : '';
-  const visible = slots.filter(slot => !day.value || slot.starts_at.startsWith(day.value));
-  select.disabled = referral || !visible.length;
-  document.querySelector('#request-form button[type=submit]').disabled = !referral && !visible.length;
-  select.innerHTML = `<option value="">${visible.length ? 'Choose an available time' : staff ? 'No published times available' : 'Choose personnel first'}</option>` +
-    visible.map(slot => `<option value="${slot.id}">${timeLabel(slot.starts_at)}</option>`).join('');
+function selectedStaffSlots() {
+  const staff = document.querySelector('#request-staff').value;
+  return schedule.slots.filter(slot => slot.staff_email === staff);
+}
+
+function resetBookingPicker() {
+  const slots = selectedStaffSlots();
+  bookingDate = slots[0]?.starts_at.slice(0, 10) || '';
+  bookingMonth = bookingDate.slice(0, 7);
+  drawBookingPicker();
+}
+
+function drawBookingPicker() {
+  const referral = document.querySelector('#request-kind').value === 'referral';
+  const timeStep = document.querySelector('#booking-time-step');
+  timeStep.hidden = referral;
+  timeStep.disabled = referral;
+  const staff = document.querySelector('#request-staff').value;
+  const slots = selectedStaffSlots();
+  const picker = document.querySelector('#booking-picker');
+  picker.hidden = !slots.length;
+  document.querySelector('#request-form button[type=submit]').disabled = !referral;
+  document.querySelector('#booking-availability').textContent = slots.length
+    ? 'Select a highlighted date, then choose a time. All times are Philippine time.'
+    : staff ? 'No published times yet. Try another team member or check again later.'
+    : 'Choose guidance personnel to see published times.';
+  if (referral || !slots.length) return;
+
+  const dates = new Set(slots.map(slot => slot.starts_at.slice(0, 10)));
+  const first = dateFromKey(bookingMonth + '-01');
+  const gridStart = new Date(first);
+  gridStart.setUTCDate(1 - first.getUTCDay());
+  document.querySelector('#booking-month-label').textContent = bookingMonthLabel.format(first);
+  document.querySelector('[data-booking-month="-1"]').disabled = bookingMonth <= pht(Date.now()).slice(0, 7);
+  document.querySelector('[data-booking-month="1"]').disabled = bookingMonth >= slots.at(-1).starts_at.slice(0, 7);
+  document.querySelector('#booking-days').innerHTML =
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => `<span class="booking-weekday">${day}</span>`).join('') +
+    Array.from({length: 42}, (_, index) => {
+      const day = new Date(gridStart);
+      day.setUTCDate(gridStart.getUTCDate() + index);
+      const key = day.toISOString().slice(0, 10);
+      if (!key.startsWith(bookingMonth)) return '<span></span>';
+      return `<button type="button" class="booking-day" data-booking-date="${key}" aria-label="${bookingDateLabel.format(day)}"
+        aria-pressed="${key === bookingDate}" ${dates.has(key) ? '' : 'disabled'}>${day.getUTCDate()}</button>`;
+    }).join('');
+  document.querySelector('#booking-date-label').textContent = bookingDate ? bookingDateLabel.format(dateFromKey(bookingDate)) : 'Available times';
+  const times = slots.filter(slot => slot.starts_at.startsWith(bookingDate) && bookingDate);
+  document.querySelector('#booking-times-list').innerHTML = times.length
+    ? times.map(slot => `<label class="booking-time"><input type="radio" name="slot" value="${slot.id}" required><span>${bookingTimeLabel.format(new Date(slot.starts_at + ':00+08:00'))}</span></label>`).join('')
+    : '<p class="booking-hint">Choose an available date on the calendar.</p>';
 }
 
 async function run(action, successText) {
@@ -272,7 +318,10 @@ async function run(action, successText) {
 
 refresh.addEventListener('click', () => run());
 workspace.addEventListener('change', event => {
-  if (['request-staff', 'request-kind', 'request-day'].includes(event.target.id)) updateSlots(event.target.id === 'request-day');
+  if (['request-staff', 'request-kind'].includes(event.target.id)) resetBookingPicker();
+  if (event.target.name === 'slot' && event.target.checked) {
+    document.querySelector('#request-form button[type=submit]').disabled = false;
+  }
   if (event.target.dataset.requestFilter && event.target.id !== 'request-query') {
     requestFilters[event.target.dataset.requestFilter] = event.target.value;
     drawRequests();
@@ -290,6 +339,7 @@ workspace.addEventListener('submit', event => {
   if (form.id === 'slot-form') {
     run(() => api('/slots', { action: 'add', start: values.date + 'T' + values.time }), 'Availability published.');
   } else if (form.id === 'request-form') {
+    if (values.kind === 'appointment' && !values.slot) return;
     run(() => api('/request', { ...values, slot: Number(values.slot) }), 'Request sent.');
   } else if (form.dataset.referId) {
     run(() => api('/decision', { action: 'refer', id: Number(form.dataset.referId), staff: values.staff }), 'Referral sent to the selected team member.');
@@ -298,6 +348,20 @@ workspace.addEventListener('submit', event => {
 workspace.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.bookingMonth) {
+    const month = dateFromKey(bookingMonth + '-01');
+    month.setUTCMonth(month.getUTCMonth() + Number(button.dataset.bookingMonth));
+    bookingMonth = month.toISOString().slice(0, 7);
+    bookingDate = '';
+    drawBookingPicker();
+    return;
+  }
+  if (button.dataset.bookingDate) {
+    bookingDate = button.dataset.bookingDate;
+    drawBookingPicker();
+    document.querySelector(`[data-booking-date="${bookingDate}"]`)?.focus();
+    return;
+  }
   if (button.dataset.removeSlot) run(() => api('/slots', { action: 'remove', id: Number(button.dataset.removeSlot) }), 'Availability removed.');
   if (button.id === 'request-clear-filters') {
     Object.assign(requestFilters, { query: '', status: '', kind: '', date: '', order: 'newest' });
