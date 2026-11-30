@@ -152,15 +152,15 @@ function mountScheduling(root, options = {}) {
   }
 
   function studentTools() {
-    return `<section class="panel booking-panel"><header class="booking-panel-header"><h2 class="section-title">New guidance request</h2>
-      <p class="booking-intro">You can track your request here after sending it.</p></header>
+    return `<section class="panel booking-panel booking-layout-panel"><header class="booking-panel-header"><h2 class="section-title">Book an appointment</h2>
+      <p class="booking-intro">Choose a counselor, select a date and time, then send your request.</p></header>
       <form id="request-form" class="workflow-form booking-form">
-        <fieldset class="booking-step"><legend><span class="booking-step-number" aria-hidden="true">1</span> Visit details</legend>
+        <fieldset class="booking-step booking-details"><legend><span class="booking-step-number" aria-hidden="true">1</span> Visit details</legend>
         <div class="field"><label for="request-kind">Request type</label><select name="kind" id="request-kind"><option value="appointment">Appointment</option><option value="referral">Self-referral</option></select></div>
         <div class="field"><label for="request-staff">Guidance personnel</label><select name="staff" id="request-staff" required><option value="">Select personnel</option>${people()}</select></div>
         <div class="field"><label for="request-service">Service</label><select name="service" id="request-service" required><option value="">Select a service</option>${services.map(service => `<option>${service}</option>`).join('')}</select></div>
         </fieldset>
-        <fieldset class="booking-step" id="booking-time-step"><legend><span class="booking-step-number" aria-hidden="true">2</span> Choose a time</legend>
+        <fieldset class="booking-step" id="booking-time-step"><legend><span class="booking-step-number" aria-hidden="true">2</span> Select a date and time</legend>
         <div class="booking-availability-card"><p id="booking-availability" class="booking-hint" role="status">Choose guidance personnel to see published times.</p><button class="btn outline" id="booking-referral-option" type="button" hidden>Switch to self-referral</button></div>
         <div id="booking-picker" class="booking-picker" hidden>
           <div class="booking-month">
@@ -170,6 +170,7 @@ function mountScheduling(root, options = {}) {
               <button class="btn outline" type="button" data-booking-month="1" aria-label="Next month">&rarr;</button>
             </div>
             <div id="booking-days" class="booking-days"></div>
+            <p class="booking-time-zone">Philippine time (UTC+8)</p>
           </div>
           <div class="booking-times">
             <h3 id="booking-date-label">Available times</h3>
@@ -237,6 +238,49 @@ function mountScheduling(root, options = {}) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  let liveMonth = pht(Date.now()).slice(0, 7);
+  let liveDay = '';
+
+  function liveCalendar() {
+    const now = pht(Date.now());
+    const ongoing = schedule.requests.filter(row => row.status === 'Ongoing');
+    const upcoming = schedule.requests.filter(row => row.status === 'Accepted' && row.starts_at && row.starts_at >= now)
+      .sort((a,b) => a.starts_at.localeCompare(b.starts_at));
+    const monthRows = upcoming.filter(row => row.starts_at.startsWith(liveMonth));
+    const first = dateFromKey(liveMonth + '-01');
+    const last = new Date(first);
+    last.setUTCMonth(last.getUTCMonth() + 1, 0);
+    const dates = new Set(monthRows.map(row => row.starts_at.slice(0,10)));
+    const listed = liveDay ? monthRows.filter(row => row.starts_at.startsWith(liveDay)) : monthRows;
+    const agenda = rows => rows.length ? rows.map(row => {
+      const person = schedule.staff.find(item => item.email === row.staff_email);
+      return `<article class="live-calendar-item"><strong>${escapeText(row.service)}</strong>
+        <span>${row.starts_at ? timeLabel(row.starts_at) : 'Time not recorded'}</span>
+        ${person ? `<span>${escapeText(person.name)}</span>` : ''}</article>`;
+    }).join('') : '<p class="empty">No sessions to show.</p>';
+    return `<div class="live-calendar-layout">
+      <section class="panel"><h2 class="section-title">Ongoing sessions</h2>${agenda(ongoing)}</section>
+      <section class="panel live-month-panel"><h2 class="section-title">Confirmed upcoming appointments</h2>
+        <div class="booking-month-header">
+          <button class="btn outline" type="button" data-live-month="-1" aria-label="Previous month" ${liveMonth <= now.slice(0,7) ? 'disabled' : ''}>&larr;</button>
+          <strong aria-live="polite">${bookingMonthLabel.format(first)}</strong>
+          <button class="btn outline" type="button" data-live-month="1" aria-label="Next month">&rarr;</button>
+        </div>
+        <div class="booking-days">
+          ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day=>`<span class="booking-weekday">${day}</span>`).join('')}
+          ${'<span></span>'.repeat(first.getUTCDay())}
+          ${Array.from({length:last.getUTCDate()},(_, index)=>{
+            const day = liveMonth + '-' + String(index + 1).padStart(2,'0');
+            return `<button type="button" class="booking-day" data-live-day="${day}" aria-label="${bookingDateLabel.format(dateFromKey(day))}"
+              aria-pressed="${liveDay === day}" ${dates.has(day) ? '' : 'disabled'}>${index + 1}</button>`;
+          }).join('')}
+        </div>
+        <div class="live-agenda-heading"><h3>${liveDay ? bookingDateLabel.format(dateFromKey(liveDay)) : 'This month'}</h3>
+          ${liveDay ? '<button type="button" class="btn outline" id="live-all-days">Show month</button>' : ''}</div>
+        ${agenda(listed)}
+      </section></div>`;
+  }
+
   function draw() {
     root.querySelector('#staff-test-link').hidden = !schedule.staffTestAvailable;
     if (testing) {
@@ -246,7 +290,13 @@ function mountScheduling(root, options = {}) {
     }
     root.querySelector('#scheduling-title').textContent = testing ? 'Guidance Personnel test view' : schedule.staffMode ? 'Manage appointments' : 'Appointments';
     root.querySelector('#scheduling-intro').textContent = testing ? 'Practice with sample requests and availability. Changes reset when you reload and never reach the live schedule.' : schedule.staffMode ? 'Manage your availability and assigned appointments and referrals.' : 'Request a time or send a self-referral, then check its status here.';
-    workspace.innerHTML = `${scheduleHighlights()}<div class="two-col scheduling-columns${schedule.staffMode ? ' staff-columns' : ''}">${schedule.staffMode ? staffTools() : studentTools()}
+    if (options.liveCalendar) {
+      root.querySelector('#scheduling-title').textContent = 'Live calendar';
+      root.querySelector('#scheduling-intro').textContent = 'See ongoing sessions and confirmed future appointments. Times are shown in Philippine time.';
+      workspace.innerHTML = liveCalendar();
+      return;
+    }
+    workspace.innerHTML = `${scheduleHighlights()}<div class="two-col scheduling-columns ${schedule.staffMode ? '' : 'student-booking-columns'}${schedule.staffMode ? ' staff-columns' : ''}">${schedule.staffMode ? staffTools() : studentTools()}
       <section class="panel request-history" id="my-requests"><h2 class="section-title">${schedule.staffMode ? 'Assigned requests' : 'My requests'}</h2>
       ${requestControls()}</section></div>`;
     drawRequests();
@@ -374,6 +424,21 @@ function mountScheduling(root, options = {}) {
   workspace.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (options.liveCalendar) {
+      if (button.dataset.liveMonth) {
+        const month = dateFromKey(liveMonth + '-01');
+        month.setUTCMonth(month.getUTCMonth() + Number(button.dataset.liveMonth));
+        liveMonth = month.toISOString().slice(0,7);
+        liveDay = '';
+      } else if (button.dataset.liveDay) liveDay = button.dataset.liveDay;
+      else if (button.id === 'live-all-days') liveDay = '';
+      else return;
+      workspace.innerHTML = liveCalendar();
+      const focus = button.dataset.liveMonth ? `[data-live-month="${button.dataset.liveMonth}"]`
+        : button.dataset.liveDay ? `[data-live-day="${button.dataset.liveDay}"]` : '[data-live-month="1"]';
+      workspace.querySelector(focus)?.focus();
+      return;
+    }
     if (button.id === 'booking-referral-option') {
       const kind = root.querySelector('#request-kind');
       kind.value = 'referral';
@@ -415,6 +480,23 @@ function mountScheduling(root, options = {}) {
   });
 
   run();
+  if (options.liveCalendar) {
+    const update = setInterval(async () => {
+      if (!root.isConnected) return clearInterval(update);
+      if (busy) return;
+      try {
+        const current = await api('');
+        if (!root.isConnected || busy || !schedule) return;
+        if (JSON.stringify(current.requests) !== JSON.stringify(schedule.requests)) {
+          if (workspace.contains(document.activeElement)) return;
+          schedule = current;
+          workspace.innerHTML = liveCalendar();
+        }
+      } catch {
+        // Keep the latest visible schedule available if the refresh fails.
+      }
+    }, 30_000);
+  }
 }
 
 if (location.pathname === '/staff-test') {

@@ -231,7 +231,7 @@ function visitsList(visits) {
   return visits.length ? visits.map(visitCard).join('') : '<p class="empty">No visits to show.</p>';
 }
 
-function appointments() {
+function appointments(section) {
   return `<div id="appointments-panel" class="scheduling-page">
       <section class="scheduling-heading" aria-labelledby="scheduling-title">
         <div><h1 class="page-title" id="scheduling-title">Appointments</h1>
@@ -241,9 +241,13 @@ function appointments() {
           <button id="scheduling-refresh" type="button" class="btn outline">Refresh schedule</button>
         </div>
       </section>
+      <nav class="appointment-view-nav" aria-label="Appointment views">
+        <a href="#appointments" ${section !== 'live-calendar' ? 'aria-current="page"' : ''}>Book or manage appointments</a>
+        <a href="#appointments/live-calendar" ${section === 'live-calendar' ? 'aria-current="page"' : ''}>Live calendar</a>
+      </nav>
       <p id="scheduling-status" class="note" role="status" hidden></p>
       <div id="scheduling-workspace"></div>
-    </div><details class="appointment-practice"><summary>Practice appointment workflow</summary>` +
+    </div><details class="appointment-practice" ${section === 'live-calendar' ? 'hidden' : ''}><summary>Practice appointment workflow</summary>` +
     `<div class="two-col"><section class="panel"><h2 class="section-title">Schedule a sample visit</h2>
     ${previewNote()}${visitForm(false)}</section><section class="panel"><div class="calendar-list-heading"><h2 class="section-title">Scheduled visits</h2><a class="workflow-link" href="#calendar">Open calendar</a></div>
     ${visitsList(state.visits.filter(visit => visit.kind === 'appointment' && canSeeVisit(visit)))}</section></div></details>`;
@@ -473,7 +477,7 @@ function render(scroll = true) {
   });
   const keepPracticeOpen = !scroll && page === 'dashboard' && content.querySelector('.dashboard-practice')?.open;
   const keepAppointmentOpen = !scroll && page === 'appointments' && content.querySelector('.appointment-practice')?.open;
-  content.innerHTML = page === 'wellbeing' ? wellbeing(personId) : pages[page]();
+  content.innerHTML = page === 'wellbeing' || page === 'appointments' ? pages[page](personId) : pages[page]();
   if (keepAppointmentOpen) content.querySelector('.appointment-practice').open = true;
   if (keepPracticeOpen) content.querySelector('.dashboard-practice').open = true;
   if (page === 'dashboard' && typeof loadDashboard === 'function') loadDashboard();
@@ -483,6 +487,7 @@ function render(scroll = true) {
       staff: selectedPerson(personId)?.email,
       referral: personId === 'referral',
       requests: personId === 'requests',
+      liveCalendar: personId === 'live-calendar',
     });
   }
   if (page === 'appointments' && selectedPerson(personId)) {

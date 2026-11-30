@@ -109,3 +109,32 @@
 .scheduling-page .staff-columns .request-record .visit-status { background: var(--request-chip, #eee6eb); color: var(--request-ink, #584451); }
 .scheduling-page .staff-columns .request-record [data-decision="accept"] { color: #fff; background: #6a2547; }
 .scheduling-page .staff-columns .request-record .workflow-form { border-top: 1px solid #e9dce5; padding-top: 12px; }
+
+.appointment-view-nav { display:flex; flex-wrap:wrap; gap:5px; padding:5px; margin:0 0 14px; width:fit-content; border:1px solid #e3d5df; border-radius:12px; background:#f1e8ef; }
+.appointment-view-nav a { display:flex; align-items:center; min-height:44px; border-radius:8px; padding:8px 13px; font-size:14px; font-weight:800; color:#532941; }
+.appointment-view-nav a[aria-current="page"] { background:#fff; color:#3f1730; box-shadow:0 2px 6px #38122a22; }
+.scheduling-page .scheduling-columns.student-booking-columns { grid-template-columns:minmax(0,1fr); }
+.scheduling-page .booking-layout-panel .booking-form { display:grid; grid-template-columns:minmax(170px, .65fr) minmax(0,2fr); gap:14px; }
+.scheduling-page .booking-layout-panel .booking-step { align-content:start; }
+.scheduling-page .booking-layout-panel .booking-picker { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+.scheduling-page .booking-layout-panel .booking-form > .appointment-primary { grid-column:2; }
+.scheduling-page .booking-layout-panel .booking-month, .scheduling-page .booking-layout-panel .booking-times { padding:12px; }
+.scheduling-page .booking-layout-panel .booking-time-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); }
+.scheduling-page .booking-layout-panel .booking-time { min-height:44px; justify-content:center; }
+.booking-time-zone { font-size:12px; color:#695261; margin:8px 0 1px; }
+.live-calendar-layout { display:grid; grid-template-columns:minmax(0, .7fr) minmax(0,1.3fr); align-items:start; gap:14px; }
+.live-month-panel .section-title { margin-bottom:12px; }
+.live-calendar-layout .booking-day { min-height:44px; }
+.live-calendar-item { display:grid; gap:4px; padding:12px; border:1px solid #e6dbe3; border-left:3px solid #9b5578; border-radius:9px; margin-top:9px; }
+.live-calendar-item span { color:#615360; font-size:13px; }
+.live-agenda-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.live-agenda-heading h3 { font-size:14px; margin:0; color:#4e1933; }
+@media(max-width:1100px) {
+  .scheduling-page .booking-layout-panel .booking-form { grid-template-columns:1fr; }
+  .scheduling-page .booking-layout-panel .booking-form > .appointment-primary { grid-column:1; }
+}
+@media(max-width:660px) {
+  .scheduling-page .booking-layout-panel .booking-picker, .live-calendar-layout { grid-template-columns:1fr; }
+  .appointment-view-nav { width:100%; }
+  .appointment-view-nav a { flex:1 1 120px; justify-content:center; text-align:center; }
+}
