@@ -1,11 +1,12 @@
 const routes = [
-  ['Overview', '/#home', 'Portal'], ['Dashboard', '/#dashboard', 'Portal'],
+  ['Home', '/#home', 'Start here'], ['Dashboard', '/#dashboard', 'Portal'],
   ['Guidance Personnel', '/#guidance', 'Find a counselor or staff email'],
-  ['Live scheduling', '/scheduling.html', 'Request a real appointment or self-referral'],
+  ['Book an appointment', '/scheduling.html', 'Find an available time with a counselor'],
+  ['Send a self-referral', '/scheduling.html?request=referral', 'Ask the Guidance Center for support'],
   ['Preview calendar', '/#calendar', 'Explore appointment workflows with sample visits'],
   ['Student Well-being', '/#wellbeing', 'Self-help and workshop topics'],
   ['Urgent support', '/#wellbeing/urgent', 'Find urgent help'],
-  ['My requests', '/scheduling.html#my-requests', 'Track appointment and referral status'],
+  ['Check my requests', '/scheduling.html#my-requests', 'Track appointment and referral status'],
   ['Settings', '/settings.html', 'Display, text size, and motion preferences'],
   ['Resources', '/#resources', 'Guidance and campus resources'],
 ];
@@ -37,6 +38,11 @@ document.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault();
     openSearch();
+  }
+  if (searchDialog.open && event.key === 'Escape') {
+    event.preventDefault();
+    searchDialog.close();
+    return;
   }
   if (event.target === searchInput && event.key === 'Enter') {
     searchDialog.querySelector('#portal-results a')?.click();

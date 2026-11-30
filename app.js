@@ -62,9 +62,10 @@ function previewNote() {
 
 function home() {
   const links = [
-    ['appointments', '&#9638;', 'Book an appointment', 'Choose a guidance service and find a time to meet.'],
-    ['walk-in', '&#8594;', 'Walk-in visits', 'See how the Guidance Center handles an unscheduled visit.'],
-    ['guidance', '&#9671;', 'Meet your guidance team', 'Find your counselor and their contact details.'],
+    ['/scheduling.html', 'Book an appointment', 'Choose a counselor or staff member and request an available time.'],
+    ['/scheduling.html#my-requests', 'Check my requests', 'See whether your appointment or referral has been accepted.'],
+    ['#guidance', 'Find a counselor', 'Find the right person and their university email address.'],
+    ['/scheduling.html?request=referral', 'Send a self-referral', 'Ask for guidance support without booking a time first.'],
   ];
   return `<section class="portal-hero">
     <div class="portal-hero-copy">
@@ -75,16 +76,15 @@ function home() {
       <h1>We care. We listen.<br><em>We understand.</em></h1>
       <p>If you need hands to care, ears to listen, and a heart to understand, we are here for you.</p>
       <div class="portal-hero-actions">
-        <a class="btn gold" href="#appointments">Explore appointments <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn gold" href="/scheduling.html">Book an appointment <span aria-hidden="true">&rarr;</span></a>
         <a class="portal-hero-link" href="#guidance">Meet your guidance team</a>
       </div>
     </div>
   </section>
   <section aria-labelledby="portal-services">
-    <div class="portal-section-heading"><h2 id="portal-services">How can we help?</h2><a href="#dashboard">View dashboard <span aria-hidden="true">&nearr;</span></a></div>
+    <div class="portal-section-heading"><h2 id="portal-services">What would you like to do?</h2><a href="#dashboard">View request summary <span aria-hidden="true">&nearr;</span></a></div>
     <div class="portal-service-grid">
-      ${links.map(([page, icon, title, description]) => `<a class="portal-service" href="#${page}">
-        <span class="portal-service-icon" aria-hidden="true">${icon}</span>
+      ${links.map(([href, title, description]) => `<a class="portal-service" href="${href}">
         <span class="portal-service-arrow" aria-hidden="true">&nearr;</span>
         <h3>${title}</h3><p>${description}</p></a>`).join('')}
     </div>
@@ -463,7 +463,11 @@ function render(scroll = true) {
   document.querySelectorAll('#nav a').forEach(link => {
     const current = link.dataset.page === page;
     link.classList.toggle('active', current);
-    if (current) link.setAttribute('aria-current', 'page');
+    if (current) {
+      link.setAttribute('aria-current', 'page');
+      const practice = link.closest('.practice-navigation');
+      if (practice) practice.open = true;
+    }
     else link.removeAttribute('aria-current');
   });
   const keepPracticeOpen = !scroll && page === 'dashboard' && content.querySelector('.dashboard-practice')?.open;

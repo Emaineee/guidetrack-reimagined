@@ -161,3 +161,26 @@
   .appointment-actions { width: 100%; }
   .appointment-actions .btn { width: 100%; }
 }
+
+.portal-page { font-size: 16px; }
+.portal-page .content .subtitle { font-size: 15px; }
+.portal-page .content .field label { font-size: 14px; }
+.portal-page .content .field :is(input, select, textarea) { font-size: 16px; }
+.portal-page .topbar .btn, .portal-page .menu { min-height: 44px; font-size: 13px; }
+.portal-page .menu { padding: 7px 9px; font-weight: 800; border-radius: 8px; }
+.portal-page .sidebar nav a { font-size: 15px; }
+.portal-page .sidebar nav .nav-label { color: #efd6e0; font-size: 11px; }
+.practice-navigation summary { padding: 13px; min-height: 44px; color: #f8e9ed; cursor: pointer; font-size: 14px; font-weight: 750; }
+.portal-page .practice-navigation a { margin-left: 6px; padding-left: 17px; }
+.portal-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.portal-service { min-height: 116px; padding: 17px 44px 17px 18px; }
+.portal-service h3 { margin: 0 0 6px; font-size: 18px; }
+.portal-service p { color: #584653; }
+.portal-page :focus-visible { outline-offset: 4px; }
+.portal-page .sidebar :focus-visible, .portal-page .portal-hero :focus-visible { outline-color: #ffd779; }
+.portal-page.portal-large-text { font-size: 18px; }
+@media (max-width: 620px) {
+  .portal-service-grid { grid-template-columns: 1fr; }
+  .portal-service { min-height: 0; }
+  .portal-page .topbar .btn, .portal-page .menu { font-size: 12px; }
+}
